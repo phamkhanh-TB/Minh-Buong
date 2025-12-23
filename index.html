@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas!</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- Preload tấm ảnh đầu tiên để popup mở nhanh hơn -->
+  <link rel="preload" as="image" href="./assets/a1.jpg">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body{
+      margin:0;
+      padding:0;
+      /* background: linear-gradient(135deg, #f0f2f0 0%, #000c40 100%); */
+
+      background-image: url('./assets/background noel.png'); /* Nhớ đổi tên file cho đúng với ảnh bạn tải lên */
+    background-size: cover;      /* Giúp ảnh phủ kín màn hình */
+    background-position: center; /* Căn giữa ảnh */
+    background-repeat: no-repeat; /* Không lặp lại ảnh */
+    background-attachment: fixed; /* Giữ cố định ảnh khi cuộn (nếu có cuộn) */
+      overflow:hidden;
+      font-family:"Mali", cursive;
+      height:100vh;
+      position:relative;
+    }
+
+    .center-message{
+      position:absolute;
+      top:50%; left:50%;
+      transform:translate(-50%, -50%);
+      background:linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,240,245,.9));
+      padding:40px 50px;
+      border-radius:30px;
+      font-size:1.6rem;
+      font-weight:400;
+      color:#c0392b;
+      text-align:center;
+      box-shadow: 0 20px 60px rgba(192, 57, 43, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+      z-index:1;
+      max-width:90%;
+      animation:pulse 3s ease-in-out infinite;
+      backdrop-filter: blur(10px);
+      border:2px solid rgba(255,255,255,.3);
+    }
+    @keyframes pulse{
+      0%,100%{ transform:translate(-50%, -50%) scale(1); }
+      50%    { transform:translate(-50%, -50%) scale(1.05); }
+    }
+    .center-message strong {
+    /* Hiệu ứng chữ 7 màu hoặc Đỏ - Xanh lá */
+    background: linear-gradient(45deg, #d42426, #165b33, #d42426);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradient 3s ease infinite;
+    }
+    @keyframes gradient{ 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.5);
+      backdrop-filter: blur(5px);
+      z-index:99; display:none;
+      animation:fadeInOverlay .3s ease;
+    }
+    @keyframes fadeInOverlay{ from{opacity:0} to{opacity:1} }
+    .overlay.active{ display:block; }
+
+    .popup{
+      position:fixed; top:50%; left:50%;
+      transform: translate(-50%, -50%) scale(.8);
+      background: linear-gradient(135deg, #d42426 0%, #ff5252 100%);
+      border-radius:25px; box-shadow:0 5px 20px rgba(212, 36, 38, 0.4);
+      padding:30px; text-align:center; z-index:100;
+      width:90%; max-width:420px; display:none;
+      animation:popupShow .5s cubic-bezier(.68,-.55,.265,1.55) forwards;
+      border:3px solid rgba(255,255,255,.8);
+    }
+    @keyframes popupShow{
+      from{ opacity:0; transform:translate(-50%, -50%) scale(.5) rotate(-5deg); }
+      to  { opacity:1; transform:translate(-50%, -50%) scale(1)  rotate(0deg); }
+    }
+
+    .popup-content{ margin-top:10px; }
+    .popup img{
+      max-width:100%; border-radius:15px; margin-bottom:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.2); border:3px solid #fff;
+    }
+    .popup p{
+      font-size:1.1rem; color:#8cce90; line-height:1.6; margin-bottom:4px; font-weight:600;
+    }
+
+    .falling-letter{
+      position:absolute; top:-100px;
+      width:72px; height:auto;                 /* to hơn (trước 50px) */
+      animation:fall linear;
+      cursor:pointer; user-select:none; z-index:2;
+      animation-duration:8s;
+      filter: drop-shadow(0 5px 10px rgba(0,0,0,.2));
+      transition: transform .3s ease;
+    }
+    .falling-letter:hover{
+      transform: scale(1.2) rotate(10deg);
+      filter: drop-shadow(0 10px 20px rgba(216,27,96,.4));
+    }
+    @keyframes fall{
+      0%{   transform: translateY(0)    translateX(0)    rotate(0deg);   opacity:1; }
+      20%{  transform: translateY(20vh) translateX(-20px) rotate(-10deg); }
+      40%{  transform: translateY(40vh) translateX(15px)  rotate(8deg); }
+      60%{  transform: translateY(60vh) translateX(-15px) rotate(-6deg); }
+      80%{  transform: translateY(80vh) translateX(10px)  rotate(4deg); }
+      100%{ transform: translateY(100vh) translateX(0)    rotate(0deg);  opacity:.3; }
+    }
+
+    @keyframes letterClick{
+      0%{   transform: scale(1)   rotate(0deg); }
+      50%{  transform: scale(1.3) rotate(360deg); }
+      100%{ transform: scale(0)   rotate(720deg); }
+    }
+    .letter-clicked{ animation: letterClick .6s ease-out forwards !important; }
+
+    .heart{
+      position:absolute; transform:translate(-50%, -50%);
+      animation: explode 2s ease-out forwards; pointer-events:none; user-select:none;
+    }
+    @keyframes explode{
+      0%{   transform: translate(-50%, -50%) translate(0,0); opacity:1; }
+      100%{ transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1.5); opacity:0; }
+    }
+
+    .center-gif{
+      position:fixed; bottom:20px; left:50%;
+      transform:translateX(-50%);
+      width:150px; max-width:40vw; z-index:10; pointer-events:none;
+    }
+
+    /* Tooltip cạnh lá thư đầu tiên */
+    .letter-hint{
+      position:absolute; padding:8px 12px; border-radius:10px;
+      background: rgba(255,240,245,.96);
+      border:1px solid rgba(216,27,96,.25);
+      color:#c2185b; font-size:.9rem; font-weight:600;
+      box-shadow:0 8px 24px rgba(216,27,96,.15);
+      backdrop-filter: blur(6px);
+      z-index:9999; pointer-events:none;
+      animation: hintFloat 2.6s ease-in-out infinite, hintIn .25s ease;
+    }
+    .letter-hint::after{
+      content:""; position:absolute; left:-6px; top:50%; transform:translateY(-50%);
+      border:6px solid transparent; border-right-color: rgba(255,240,245,.96);
+      filter: drop-shadow(-1px 0 0 rgba(216,27,96,.2));
+    }
+    @keyframes hintFloat{ 0%,100%{transform: translateY(0)} 50%{transform: translateY(-4px)} }
+    @keyframes hintIn{ from{opacity:0; transform: translateY(6px)} to{opacity:1; transform: translateY(0)} }
+    .letter-hint.hide{ opacity:0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
+
+    /* Responsive */
+    @media (max-width:768px){
+      .center-message{ width:calc(100% - 20px); padding:20px 15px; font-size:1.1rem; border-radius:20px; left:50%; transform:translate(-50%, -50%); }
+      .center-message strong{ font-size:1.3rem; margin-bottom:10px; }
+      .popup{ width:90%; padding:22px; border-radius:20px; }
+      .popup img{ border-radius:10px; margin-bottom:12px; }
+      .popup p{ font-size:1rem; line-height:1.5; }
+
+      .falling-letter{ width:56px; animation-duration:9s; } /* to hơn mobile (trước 40px) */
+      .heart{ font-size:18px !important; }
+      .falling-letter::before{ content:''; position:absolute; inset:-10px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Thông điệp trung tâm -->
+  <div class="center-message">
+    <strong>Merry Christmas! 🎄</strong>
+    <span id="centerText">
+      Chúc bạn Minh một mùa Giáng Sinh<br>
+        ấm áp, an lành và tràn đầy hạnh phúc!
+    </span>
+  </div>
+
+  <!-- Ảnh động trang trí -->
+  <img src="./assets/mewmew.gif" alt="GIF" class="center-gif" loading="lazy" decoding="async" />
+
+  <!-- Popup lời chúc -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <img id="popupImage" src="" alt="Lời chúc" loading="lazy" decoding="async">
+      <p id="popupMessage">Lời chúc ở đây</p>
+    </div>
+  </div>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Nhạc nền: autoplay + fallback -->
+  <audio id="player" src="./assets/b.mp3" autoplay muted playsinline loop preload="metadata"></audio>
+
+  <script>
+    // ====== Cấu hình ảnh & lời nhắn ======
+    const messages = [
+      { img: "./assets/c1.jpg", text: "Điện thoại đẹp đấy🤪🤪" },
+      { img: "./assets/c2.jpg", text: "OK cũng cute🤭🤭" },
+      { img: "./assets/c3.jpg", text: "Ây chà tiên nữ giáng trần đây sao 🤣🤣" },
+      { img: "./assets/c4.jpg", text: "Góc nghiêng đẹp gần bằng bạn 😏😏" },
+      { img: "./assets/c5.jpg", text: "Trẩu qué nma cũng cute" }
+    ];
+
+    // Ảnh “lá thư/quà” rơi
+   // const letterImages = [
+   //   "./assets/letters.png",
+     // "./assets/q3.png",
+      //"./assets/h1.png",
+      //"./assets/h3.png",
+      //"./assets/t2.png",
+      //"./assets/t5.png",
+    //];
+
+    let currentMessageIndex = 0;
+    let hintShown = false;
+
+    const popup   = document.getElementById("popup");
+    const overlay = document.getElementById("overlay");
+    const popupImage = document.getElementById("popupImage");
+    const popupMessage = document.getElementById("popupMessage");
+    const centerText = document.getElementById("centerText");
+
+    // ====== Hiệu ứng trái tim khi click ======
+  //   function createHeartExplosion(x, y) {
+  //     const hearts = ['💗'];
+  //     const numHearts = 12;
+  //     for (let i = 0; i < numHearts; i++) {
+  //       const heart = document.createElement('div');
+  //       heart.classList.add('heart');
+  //       heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+  //       const angle = (Math.PI * 2 / numHearts) * i;
+  //       const distance = Math.random() * 80 + 40;
+  //       heart.style.left = x + 'px';
+  //       heart.style.top  = y + 'px';
+  //       heart.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+  //       heart.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+  //       heart.style.fontSize = (Math.random() * 10 + 20) + 'px';
+  //       document.body.appendChild(heart);
+  //       setTimeout(() => heart.remove(), 2000);
+  //     }
+  //   }
+
+  //   // ====== Tạo 1 lá thư/quà rơi ======
+  //   function createFallingLetter() {
+  //     const letter = document.createElement("img");
+  //     const randomImage = letterImages[Math.floor(Math.random() * letterImages.length)];
+  //     letter.src = randomImage;
+  //     letter.loading = "lazy";
+  //     letter.decoding = "async";
+  //     letter.classList.add("falling-letter");
+
+  //     const leftPx = Math.random() * (window.innerWidth - 72);
+  //     letter.style.left = leftPx + "px";
+
+  //     letter.addEventListener("click", (e) => {
+  //       createHeartExplosion(e.clientX, e.clientY);
+  //       letter.classList.add('letter-clicked');
+
+  //       // Ẩn tooltip nếu còn
+  //       const h = document.querySelector('.letter-hint');
+  //       if (h) h.classList.add('hide');
+
+  //       setTimeout(() => { showPopup(); }, 300);
+  //     });
+
+  //     document.body.appendChild(letter);
+
+  //     // Tooltip cho lá thư đầu tiên
+  //     if (!hintShown) {
+  //       hintShown = true;
+  //       const hint = document.createElement('div');
+  //       hint.className = 'letter-hint';
+  //       hint.textContent = 'Chạm nhẹ để mở điều bất ngờ 💌';
+
+  //       requestAnimationFrame(() => {
+  //         const rect = letter.getBoundingClientRect();
+  //         hint.style.left = (rect.right + 12) + 'px';
+  //         hint.style.top  = (rect.top + rect.height * 0.15 + window.scrollY) + 'px';
+  //         document.body.appendChild(hint);
+
+  //         // Tự ẩn sau 4s nếu chưa click
+  //         setTimeout(() => { if (hint && !hint.classList.contains('hide')) hint.classList.add('hide'); }, 4000);
+  //         hint.addEventListener('transitionend', () => hint.remove(), { once:true });
+  //         window.addEventListener('resize', () => { if (hint) hint.classList.add('hide'); }, { once:true });
+  //       });
+  //     }
+
+  //     setTimeout(() => { letter.remove(); }, 8000);
+  //   }
+
+  //   // ====== Mở popup lời chúc ======
+  //   function showPopup() {
+  //     const message = messages[currentMessageIndex];
+  //     popupImage.src = message.img;
+  //     popupMessage.textContent = message.text;
+  //     popup.style.display = "block";
+  //     overlay.classList.add("active");
+  //     popup.dataset.currentMessage = message.text;
+
+  //     currentMessageIndex = (currentMessageIndex + 1) % messages.length;
+
+  //     // Ẩn tooltip nếu còn
+  //     const hint = document.querySelector('.letter-hint');
+  //     if (hint) hint.classList.add('hide');
+  //   }
+
+  //   // ====== Đóng popup ======
+  //   function closePopup() {
+  //     popup.style.display = "none";
+  //     overlay.classList.remove("active");
+  //     if (popup.dataset.currentMessage) {
+  //       centerText.innerHTML = popup.dataset.currentMessage;
+  //     }
+  //   }
+  //   overlay.addEventListener("click", closePopup);
+
+    // ====== Tự phát nhạc ngay khi vào trang (qua autoplay policy) ======
+    document.addEventListener('DOMContentLoaded', async () => {
+      const player = document.getElementById('player');
+      try {
+        await player.play();                 // phát với muted=true
+        setTimeout(() => { player.muted = false; }, 200); // bỏ mute nhẹ nhàng
+      } catch (err) {
+        // fallback: phát ở tương tác đầu tiên
+        const unlock = async () => {
+          try { await player.play(); player.muted = false; } finally {
+            window.removeEventListener('pointerdown', unlock, { once:true });
+            window.removeEventListener('keydown', unlock, { once:true });
+          }
+        };
+        window.addEventListener('pointerdown', unlock, { once:true });
+        window.addEventListener('keydown',  unlock, { once:true });
+      }
+    });
+
+  //   // ====== Tạo thư rơi mỗi 1.2s ======
+  //   setInterval(createFallingLetter, 1200);
+
+  const fallingIcons = ["❄️", "🎄", "🎅", "🦌", "🎁", "🔔"];
+
+function createHeartExplosion(x, y) {
+    // Đổi tim hồng thành bông tuyết hoặc sao
+    const hearts = ['❄️', '✨', '🌟']; 
+    const numHearts = 12;
+
+    for (let i = 0; i < numHearts; i++) {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        
+        // ... giữ nguyên logic tính toán vị trí ...
+        const angle = (Math.PI * 2 / numHearts) * i;
+        const distance = Math.random() * 80 + 40;
+        heart.style.left = x + 'px';
+        heart.style.top = y + 'px';
+        heart.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+        heart.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+        heart.style.fontSize = (Math.random() * 10 + 20) + 'px';
+        
+        document.body.appendChild(heart);
+        setTimeout(() => { heart.remove(); }, 2000);
+    }
+}
+
+// Hàm tạo vật thể rơi (Đã sửa để dùng Emoji thay vì thẻ img)
+function createFallingLetter() {
+    const item = document.createElement("div"); // Đổi từ img sang div để chứa text
+    const icon = fallingIcons[Math.floor(Math.random() * fallingIcons.length)];
+    
+    item.textContent = icon;
+    item.classList.add("falling-letter");
+    
+    // Style trực tiếp cho emoji to rõ
+    item.style.fontSize = (Math.random() * 20 + 60) + "px"; 
+    item.style.position = "absolute";
+    item.style.left = Math.random() * (window.innerWidth - 50) + "px";
+    
+    item.addEventListener("click", (e) => {
+        createHeartExplosion(e.clientX, e.clientY);
+        item.classList.add('letter-clicked'); // Hiệu ứng biến mất
+        setTimeout(() => {
+            showPopup();
+        }, 300);
+    });
+
+    document.body.appendChild(item);
+
+    setTimeout(() => {
+        item.remove();
+    }, 8000);
+}
+
+function showPopup() {
+    const message = messages[currentMessageIndex];
+    popupImage.src = message.img;
+    popupMessage.textContent = message.text;
+    popup.style.display = "block";
+    overlay.classList.add("active");
+    popup.dataset.currentMessage = message.text;
+    currentMessageIndex = (currentMessageIndex + 1) % messages.length;
+}
+
+function closePopup() {
+    popup.style.display = "none";
+    overlay.classList.remove("active");
+    if (popup.dataset.currentMessage) {
+        centerText.innerHTML = popup.dataset.currentMessage;
+    }
+}
+
+document.body.addEventListener("click", function () {
+    const player = document.getElementById("player");
+    if (player.paused) { player.play(); }
+});
+
+overlay.addEventListener("click", closePopup);
+
+// Tăng tốc độ rơi cho giống tuyết (0.5s một lần)
+setInterval(() => {
+    createFallingLetter();
+}, 500);
+  </script>
+</body>
+</html>
